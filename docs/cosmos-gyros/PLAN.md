@@ -5,7 +5,12 @@ Status: **draft, partly decided** (see "Decisions made" + "Decisions needed").
 ## Decisions made
 - 2026-12-05: **Cash on delivery only** at launch (no online card payment).
 - 2026-12-05: Online orders are **fiscalized at delivery** (when driver marks "Delivered").
-- 2026-12-05: **Own drivers only** (no Wolt/Glovo).
+- 2026-12-05: **Own drivers** for our own online orders. **Also on Wolt** (Wolt couriers, Wolt iPad).
+
+### Wolt (proposal)
+- Wolt orders are still **our sales → must be fiscalized by us** (confirm with accountant: when + buyer).
+- **Launch (phase 1):** Wolt iPad stays. Cashier has a **"Wolt" button** in POS → re-enter order fast (or Wolt order no.) → fiscal receipt + kitchen ticket. Wolt sales reported separately.
+- **Later (phase 4):** direct **Wolt API integration** (Order/Menu/Venue API, free, needs Wolt approval via account manager) → Wolt orders land automatically in POS + kitchen printer, menu & sold-out synced from our system, iPad optional.
 
 ### How "fiscalize at delivery" will work (proposal)
 - One dedicated **"Delivery" fiscal device (TCR)** for the shop; the server fiscalizes (cloud), not the driver's phone → works even if driver has weak signal.
@@ -63,7 +68,7 @@ Status: **draft, partly decided** (see "Decisions made" + "Decisions needed").
 8. **Notifications**: loud sound + auto-print on new online order; customer SMS/WhatsApp/email on status changes.
 9. **Customer accounts**: order history, saved addresses, fiscal invoices; **privacy consent** (Albanian data-protection law).
 10. **Reports**: sales by day/hour/item/payment type/channel, driver reports, export for accountant.
-11. **Optional / later**: kitchen display screen (KDS) instead of paper, customer pickup display ("order 23 ready"), loyalty, Wolt/Glovo integration, multi-branch, inventory/recipes.
+11. **Optional / later**: kitchen display screen (KDS) instead of paper, customer pickup display ("order 23 ready"), loyalty, multi-branch, inventory/recipes.
 
 ## 5. Phases
 
@@ -73,7 +78,7 @@ Status: **draft, partly decided** (see "Decisions made" + "Decisions needed").
 | **1** | Backend, menu admin, **POS (Windows)**, 2-printer flow, **fiscalization**, shifts/cash | Shop can sell at the counter |
 | **2** | Online ordering web, order board (tablet), live customer status, WordPress connection | Online orders |
 | **3** | Driver PWA, delivery statuses, **auto-fiscalize on delivery + email invoice**, driver cash | Delivery |
-| **4** | GPS tracking (native driver app), reports+, loyalty, extras | Growth |
+| **4** | GPS tracking (native driver app), **Wolt API integration**, reports+, loyalty, extras | Growth |
 
 ## 6. Decisions needed from client
 
