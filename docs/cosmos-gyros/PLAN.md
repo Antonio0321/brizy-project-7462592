@@ -10,7 +10,10 @@ Status: **draft, partly decided** (see "Decisions made" + "Decisions needed").
 ### Wolt (proposal)
 - Wolt orders are still **our sales → must be fiscalized by us** (confirm with accountant: when + buyer).
 - **Launch (phase 1):** Wolt iPad stays. Cashier has a **"Wolt" button** in POS → re-enter order fast (or Wolt order no.) → fiscal receipt + kitchen ticket. Wolt sales reported separately.
-- **Later (phase 4):** direct **Wolt API integration** (Order/Menu/Venue API, free, needs Wolt approval via account manager) → Wolt orders land automatically in POS + kitchen printer, menu & sold-out synced from our system, iPad optional.
+- **Target (phase 2, if Wolt approves):** direct **Wolt API integration** (Order/Menu/Venue API, free, needs Wolt approval via account manager) → Wolt orders land automatically in POS + kitchen printer, menu & sold-out synced from our system, iPad optional.
+- Wolt API facts (developer.wolt.com, checked 2026-12-05): free; needs signed T&C + approval (Wolt can refuse); OAuth2/JWT; **webhook → we pull order** (`GET /v2/orders/{id}`), then accept / reject / ready / delivered; supports **self-delivery** orders (`/self-delivery/accept`, `/delivered`, tracking location) → our drivers could deliver Wolt orders too; Menu API rate limit **1 request / 15 min per venue**; test venue given by Wolt before go-live (pilot venue).
+- Action now: ask Wolt account manager / developer.wolt.com form for integration access (approval takes time).
+- Fallback if refused: certified middleware partner from Wolt's catalog, or stay on manual "Wolt" button.
 
 ### How "fiscalize at delivery" will work (proposal)
 - One dedicated **"Delivery" fiscal device (TCR)** for the shop; the server fiscalizes (cloud), not the driver's phone → works even if driver has weak signal.
@@ -76,9 +79,9 @@ Status: **draft, partly decided** (see "Decisions made" + "Decisions needed").
 |-------|-------------|------|
 | **0** | Decisions + fiscal provider sandbox + hardware list | Unblock |
 | **1** | Backend, menu admin, **POS (Windows)**, 2-printer flow, **fiscalization**, shifts/cash | Shop can sell at the counter |
-| **2** | Online ordering web, order board (tablet), live customer status, WordPress connection | Online orders |
+| **2** | Online ordering web, order board (tablet), live customer status, WordPress connection, **Wolt API** (if approved) | Online orders |
 | **3** | Driver PWA, delivery statuses, **auto-fiscalize on delivery + email invoice**, driver cash | Delivery |
-| **4** | GPS tracking (native driver app), **Wolt API integration**, reports+, loyalty, extras | Growth |
+| **4** | GPS tracking (native driver app), reports+, loyalty, extras | Growth |
 
 ## 6. Decisions needed from client
 
