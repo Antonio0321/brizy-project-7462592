@@ -1,0 +1,77 @@
+# Cosmos Gyros — Ordering System Plan (draft v1, 2026-12-05)
+
+Status: **draft, waiting for decisions** (see "Decisions needed").
+
+## 1. What we build (scope as described by the client)
+
+| # | Module | Who uses it | Device |
+|---|--------|-------------|--------|
+| 1 | **POS (cashier)** | Cashier | Windows PC, touch screen **or** mouse (both layouts) |
+| 2 | **Fiscalization** | System | Via fiscal provider API (Daisy first, e-bills fallback) |
+| 3 | **Printing** | System | 2× 80 mm thermal printers: cashier (fiscal receipt) + kitchen (order ticket) |
+| 4 | **Online order board** | Staff | PC or tablet — accept / preparing / ready / out for delivery / delivered (Wolt-style) |
+| 5 | **Customer order tracking** | Customer | Web page with live status |
+| 6 | **Driver app** | Drivers (own accounts) | Phone — update status; GPS tracking later |
+| 7 | **Auto fiscal invoice on delivery** | System | Fiscalized when delivered; emailed if customer has account, else "random client" |
+| 8 | **Website** | Public | WordPress, connected to our system via API (menu + orders) |
+
+## 2. Research findings (fiscalization, Albania)
+
+- **Law 87/2019** — clearance model: every invoice goes to the tax authority (CIS) at issue time, gets **NIVF** back; software generates **NSLF**. **QR code mandatory** on every receipt.
+- **Daisy & ETM** → their software is **FaturON** (DPT/AKSHI certified). They *have* APIs (confirmed in their own 2026 job post) but **docs are not public** → we must request API docs + sandbox from them (+355 68 402 2529, info@daisy-etm.com).
+- **"e-bills"** → most likely **Bills.al** (BNT Electronics). Has **cloud + on-premises API**; on-prem works **offline** and re-fiscalizes later. Needs confirmation.
+- Other providers with **public, well-documented REST APIs** (good benchmark / plan C): **easyPos** (public OpenAPI, sandbox, idempotent `docId`), **fature.al**, **IVA FiscAPI**.
+- Rules that shape the software:
+  - **Card payment = cash invoice** (must be printed at POS).
+  - **Daily opening cash deposit** per device (TCR) **before the first cash invoice** (can be 0.00); cash in/out during the day must be registered.
+  - **Offline**: issue + print without NIVF, must fiscalize within **48 h**.
+  - **Online-shop orders**: invoice does **not** have to be printed → can be **emailed** (fits our delivery flow).
+  - Cancellations = new fiscal document (cancel/corrective), never delete.
+  - Timeouts: re-check status with same document id before retrying (avoid double fiscalization).
+
+## 3. Recommended architecture (my proposal — open to debate)
+
+**One cloud backend + one shared web front-end, packaged per device.** Not separate apps per device.
+
+- **Backend**: TypeScript (Node, NestJS or Fastify) + **PostgreSQL** + **WebSockets** for live order updates. Hosted in EU (Hetzner/DigitalOcean).
+- **POS on Windows**: same React app wrapped in **Tauri** (light desktop shell) → gives silent printing to 80 mm ESC/POS printers, local **offline queue (SQLite)**, auto-update, kiosk/fullscreen. Touch + mouse = responsive layout, large buttons, keyboard shortcuts.
+- **Order board** (tablet/PC) + **driver app**: **PWA** first (installable from browser, no app store). For **GPS tracking** later → native app (React Native/Expo), because browsers can't track location reliably in background.
+- **Fiscal layer**: `FiscalProvider` interface → `DaisyProvider`, `BillsProvider` (and others) — switch provider by config, no rewrite.
+- **Printing**: ESC/POS over **LAN (Ethernet) printers** recommended (not USB) → kitchen printer can sit anywhere; online orders can also auto-print in kitchen.
+- **WordPress**: WP stays the marketing site. Ordering = our app embedded (e.g. `order.cosmosgyros.al` or a small WP plugin that loads menu from our API). **Menu lives in ONE place: our system.** Do NOT build ordering in WooCommerce (two menus, two order flows, fiscalization hacks).
+
+## 4. Things not mentioned but needed
+
+1. **Menu management**: categories, items, **modifiers** (sauces, extras, "pa qepë"), combos/menus, sizes, VAT code per item, images, availability on/off (sold out).
+2. **Users & roles**: owner, manager, cashier, kitchen, driver — PIN login on POS.
+3. **Shifts / cash drawer**: opening deposit (fiscal requirement), cash in/out, end-of-shift report, cash per driver (drivers collect cash!).
+4. **Refunds / cancellations / discounts** with fiscal cancel documents + manager approval.
+5. **Order types**: dine-in, take-away, delivery, pickup (online). Order **number** on both tickets.
+6. **Delivery**: zones + delivery fee + minimum order, ETA, opening hours, **"pause online orders"** button when busy.
+7. **Online payment**: Stripe does not operate in Albania → cash on delivery at start; card online via local gateway (e.g. POK, Paysera, bank e-commerce) — to verify.
+8. **Notifications**: loud sound + auto-print on new online order; customer SMS/WhatsApp/email on status changes.
+9. **Customer accounts**: order history, saved addresses, fiscal invoices; **privacy consent** (Albanian data-protection law).
+10. **Reports**: sales by day/hour/item/payment type/channel, driver reports, export for accountant.
+11. **Optional / later**: kitchen display screen (KDS) instead of paper, customer pickup display ("order 23 ready"), loyalty, Wolt/Glovo integration, multi-branch, inventory/recipes.
+
+## 5. Phases
+
+| Phase | Deliverable | Goal |
+|-------|-------------|------|
+| **0** | Decisions + fiscal provider sandbox + hardware list | Unblock |
+| **1** | Backend, menu admin, **POS (Windows)**, 2-printer flow, **fiscalization**, shifts/cash | Shop can sell at the counter |
+| **2** | Online ordering web, order board (tablet), live customer status, WordPress connection | Online orders |
+| **3** | Driver PWA, delivery statuses, **auto-fiscalize on delivery + email invoice**, driver cash | Delivery |
+| **4** | GPS tracking (native driver app), reports+, loyalty, extras | Growth |
+
+## 6. Decisions needed from client
+
+1. Fiscal provider: does Cosmos Gyros already have a contract with **Daisy/FaturON**? Who contacts them for **API docs + sandbox**? Is "e-bills" = **Bills.al**?
+2. Business data: **NUIS**, **electronic certificate (.p12)**, VAT registered or not, number of cash desks (TCR).
+3. Payments: **cash on delivery only** at launch, or card online too?
+4. Fiscalize online orders **at delivery** (your idea) vs **at payment** — confirm with their accountant (matters if paid online by card).
+5. Drivers: own drivers only, or also Wolt/Glovo?
+6. Hardware: printers already bought? (recommend LAN ESC/POS 80 mm, e.g. Epson TM-T20III / Xprinter LAN). Cash drawer?
+7. Domain + hosting for the WordPress site and the order app.
+8. Languages: Albanian only, or + English?
+9. Branding files (logo, colors, fonts, menu with prices & photos).
