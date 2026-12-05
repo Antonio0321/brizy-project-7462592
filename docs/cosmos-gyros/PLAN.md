@@ -12,6 +12,9 @@ Status: **draft, partly decided** (see "Decisions made" + "Decisions needed").
 - **Launch (phase 1):** Wolt iPad stays. Cashier has a **"Wolt" button** in POS → re-enter order fast (or Wolt order no.) → fiscal receipt + kitchen ticket. Wolt sales reported separately.
 - **Target (phase 2, if Wolt approves):** direct **Wolt API integration** (Order/Menu/Venue API, free, needs Wolt approval via account manager) → Wolt orders land automatically in POS + kitchen printer, menu & sold-out synced from our system, iPad optional.
 - Wolt API facts (developer.wolt.com, checked 2026-12-05): free; needs signed T&C + approval (Wolt can refuse); OAuth2/JWT; **webhook → we pull order** (`GET /v2/orders/{id}`), then accept / reject / ready / delivered; supports **self-delivery** orders (`/self-delivery/accept`, `/delivered`, tracking location) → our drivers could deliver Wolt orders too; Menu API rate limit **1 request / 15 min per venue**; test venue given by Wolt before go-live (pilot venue).
+- Status 2026-12-05: client has **no Wolt contract yet**. Decision: build the Wolt integration **ready in advance**.
+  - Build a `WoltAdapter` against the public docs + a **local Wolt simulator** (fake webhooks + sample order payloads from docs) so the full flow is tested without credentials.
+  - Real test credentials only come **after contract + signed T&C** (Wolt creates test venue) → expect 1–2+ weeks extra before go-live.
 - Action now: ask Wolt account manager / developer.wolt.com form for integration access (approval takes time).
 - Fallback if refused: certified middleware partner from Wolt's catalog, or stay on manual "Wolt" button.
 
