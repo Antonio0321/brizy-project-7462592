@@ -1,6 +1,17 @@
 # Cosmos Gyros — Ordering System Plan (draft v1, 2026-12-05)
 
-Status: **draft, waiting for decisions** (see "Decisions needed").
+Status: **draft, partly decided** (see "Decisions made" + "Decisions needed").
+
+## Decisions made
+- 2026-12-05: **Cash on delivery only** at launch (no online card payment).
+- 2026-12-05: Online orders are **fiscalized at delivery** (when driver marks "Delivered").
+- 2026-12-05: **Own drivers only** (no Wolt/Glovo).
+
+### How "fiscalize at delivery" will work (proposal)
+- One dedicated **"Delivery" fiscal device (TCR)** for the shop; the server fiscalizes (cloud), not the driver's phone → works even if driver has weak signal.
+- Driver taps **Delivered + Cash received** → server issues cash invoice → customer gets the invoice by **email** (if account) and an **SMS/link with QR** (no account). Online-shop exception = no paper print required (confirm with accountant).
+- **Driver cash**: each driver gets a cash balance; end-of-shift handover to cashier is recorded (cash in on the delivery TCR).
+- Order refused at the door → no invoice issued, order marked "Failed", no fiscal cancel needed.
 
 ## 1. What we build (scope as described by the client)
 
@@ -48,7 +59,7 @@ Status: **draft, waiting for decisions** (see "Decisions needed").
 4. **Refunds / cancellations / discounts** with fiscal cancel documents + manager approval.
 5. **Order types**: dine-in, take-away, delivery, pickup (online). Order **number** on both tickets.
 6. **Delivery**: zones + delivery fee + minimum order, ETA, opening hours, **"pause online orders"** button when busy.
-7. **Online payment**: Stripe does not operate in Albania → cash on delivery at start; card online via local gateway (e.g. POK, Paysera, bank e-commerce) — to verify.
+7. **Online payment**: decided cash on delivery at launch. Later: local gateway (POK, Paysera, bank e-commerce) — Stripe not available in Albania.
 8. **Notifications**: loud sound + auto-print on new online order; customer SMS/WhatsApp/email on status changes.
 9. **Customer accounts**: order history, saved addresses, fiscal invoices; **privacy consent** (Albanian data-protection law).
 10. **Reports**: sales by day/hour/item/payment type/channel, driver reports, export for accountant.
@@ -68,10 +79,8 @@ Status: **draft, waiting for decisions** (see "Decisions needed").
 
 1. Fiscal provider: does Cosmos Gyros already have a contract with **Daisy/FaturON**? Who contacts them for **API docs + sandbox**? Is "e-bills" = **Bills.al**?
 2. Business data: **NUIS**, **electronic certificate (.p12)**, VAT registered or not, number of cash desks (TCR).
-3. Payments: **cash on delivery only** at launch, or card online too?
-4. Fiscalize online orders **at delivery** (your idea) vs **at payment** — confirm with their accountant (matters if paid online by card).
-5. Drivers: own drivers only, or also Wolt/Glovo?
-6. Hardware: printers already bought? (recommend LAN ESC/POS 80 mm, e.g. Epson TM-T20III / Xprinter LAN). Cash drawer?
-7. Domain + hosting for the WordPress site and the order app.
-8. Languages: Albanian only, or + English?
-9. Branding files (logo, colors, fonts, menu with prices & photos).
+3. Accountant to confirm: delivery invoice may be emailed/SMS (no print) + separate Delivery TCR is OK.
+4. Hardware: printers already bought? (recommend LAN ESC/POS 80 mm, e.g. Epson TM-T20III / Xprinter LAN). Cash drawer?
+5. Domain + hosting for the WordPress site and the order app.
+6. Languages: Albanian only, or + English?
+7. Branding files (logo, colors, fonts, menu with prices & photos).
